@@ -1,0 +1,29 @@
+# Virtual environment
+venv/
+ENV/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.log
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+*.pot
+*.py,cover
+
+# VSCode / IDE
+.vscode/
+.idea/
+*.swp
+
+# Environment variables
+.env
+*.secret
