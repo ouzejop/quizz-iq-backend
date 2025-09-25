@@ -66,7 +66,7 @@ def import_questions(request):
                 type=q_type,
                 question=q["question"],
                 choices=q["choices"],
-                answer=q["answer"],
+                answers=q["answer"],
                 difficulty=q.get("difficulty", "medium"),
                 category=q.get("category"),
                 image=q.get("image", None)

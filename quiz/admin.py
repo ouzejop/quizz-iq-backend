@@ -41,12 +41,12 @@ class QuestionAdmin(admin.ModelAdmin):
                     temp_questions = []
 
                     for q in data:
-                        if not all(k in q for k in ["type", "question", "choices", "answer"]):
+                        if not all(k in q for k in ["type", "question", "choices", "answers"]):
                             skipped += 1
                             continue
 
                         q_text = q["question"].strip().lower()
-                        q_answer = q["answer"].strip().lower()
+                        q_answers = [a.strip().lower() for a in q["answers"] ]
                         q_type = q["type"]
 
                         is_duplicate = False
@@ -54,14 +54,22 @@ class QuestionAdmin(admin.ModelAdmin):
 
                         for existing in existing_questions:
                             score_q = fuzz.ratio(q_text, existing.question.strip().lower())
-                            score_a = fuzz.ratio(q_answer, existing.answer.strip().lower())
+                            for existing_answer in existing.answers:
+                                score_a = fuzz.ratio(q_answers[0], existing_answer.strip().lower())  # ex. on prend juste la première pour simplifier
+                                if score_q > 85 and score_a > 85:
+                                    is_duplicate = True
+                                    break
                             if score_q > 85 and score_a > 85:
                                 is_duplicate = True
                                 break
 
                         for temp in temp_questions:
                             score_q = fuzz.ratio(q_text, temp["question"])
-                            score_a = fuzz.ratio(q_answer, temp["answer"])
+                            for existing_answer in existing.answers:
+                                score_a = fuzz.ratio(q_answers[0], existing_answer.strip().lower())  # ex. on prend juste la première pour simplifier
+                                if score_q > 85 and score_a > 85:
+                                    is_duplicate = True
+                                    break
                             if score_q > 85 and score_a > 85:
                                 is_duplicate = True
                                 break
@@ -73,14 +81,14 @@ class QuestionAdmin(admin.ModelAdmin):
                         temp_questions.append({
                             "type": q_type,
                             "question": q_text,
-                            "answer": q_answer
+                            "answers": q_answers
                         })
 
                         Question.objects.create(
                             type=q_type,
                             question=q["question"],
                             choices=q["choices"],
-                            answer=q["answer"],
+                            answers=q["answers"],
                             difficulty=q.get("difficulty", "medium"),
                             category=q.get("category", "qi"),
                             image=q.get("image", None)
